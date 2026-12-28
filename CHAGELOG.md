@@ -17,6 +17,7 @@ dated version section and add a comparison link.
 
 ## [Unreleased]
 
+- Proposed graph-sized fallback recursion limit for Quantum API runs, replacing the startup loop that retried a rejected default-assistant update every 200 ms, so runs reach their configured step budget instead of an early graph limit.
 - Proposed tool-result telemetry status from the matching explicit ToolMessage in Python and Quantum commands; unclassified outputs remain unknown, and no execution behavior changes ([PR #2128](https://github.com/BitterSecurity/Decepticon/pull/2128); [issue #2096](https://github.com/BitterSecurity/Decepticon/issues/2096)).
 - Proposed preservation and validation of published v2.2.2 store Item slot fields during checkpoint preflight; nonempty stores still refuse migration before target writes ([PR #2095](https://github.com/BitterSecurity/Decepticon/pull/2095); [issue #2034](https://github.com/BitterSecurity/Decepticon/issues/2034)).
 - Changelog sync review for the protected status-convergence rule and correction of merged #2091 ([PR #2092](https://github.com/BitterSecurity/Decepticon/pull/2092)).
