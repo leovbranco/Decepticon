@@ -176,14 +176,6 @@ fn main() {
     };
     let step_limit =
         step_budget::configured_steps(std::env::var("DECEPTICON_RECURSION_LIMIT").ok().as_deref());
-    // Quantum API reads this process default for runs without an explicit
-    // recursion_limit. Set it before the server starts any worker threads.
-    unsafe {
-        std::env::set_var(
-            "QUANTUM_AGENT_DEFAULT_RECURSION_LIMIT",
-            step_budget::effective_recursion_limit(step_limit, None).to_string(),
-        );
-    }
     let route = (|| {
         let runtime = tokio::runtime::Builder::new_current_thread()
             .enable_all()
@@ -403,14 +395,19 @@ fn main() {
             let environment = specialist_environment.clone();
             setup.graph("vulnresearch", move || environment.build_vulnresearch())?;
         }
-        let mut limits = assistant_limits::graph_limits(&setup.graphs, step_limit);
-        if setup.graphs.ids().iter().any(|id| id == blue::GRAPH_ID) {
-            limits.insert(blue::GRAPH_ID.into(), blue::RECURSION_LIMIT);
+        let limits = assistant_limits::graph_limits(&setup.graphs, step_limit);
+        // Quantum API reads this process default for runs without an explicit
+        // recursion_limit.
+        // SAFETY: the launcher calls setup before it spawns any server task.
+        unsafe {
+            std::env::set_var(
+                "QUANTUM_AGENT_DEFAULT_RECURSION_LIMIT",
+                assistant_limits::process_limit(&limits, step_limit).to_string(),
+            );
         }
         setup.routes(
             operator_api::routes(setup.graphs.ids()).merge(dc_v1::routes(dc_v1::loopback_base())),
         );
-        assistant_limits::spawn_seed(limits);
         Ok(())
     });
 }

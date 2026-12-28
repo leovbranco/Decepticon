@@ -21,6 +21,8 @@ use crate::{
 pub use budget::{DEFAULT_BUDGET_TOKENS, TokenBudgetMiddleware, configured_budget_tokens};
 
 pub const GRAPH_ID: &str = "autobot";
+/// Intended graph limit. The Quantum API has only a process-wide fallback, so
+/// API runs are bounded by `TokenBudgetMiddleware` instead.
 pub const RECURSION_LIMIT: usize = 120;
 pub const SUBAGENT_PRIORITY: i32 = 90;
 pub const SUBAGENT_DESCRIPTION: &str = "AutoBot — independent read-only defender. Investigates live local \
